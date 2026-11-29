@@ -10,6 +10,13 @@ RSpec.describe Pulsedeck::Style do
 
   after { FileUtils.remove_entry(dir) }
 
+  describe 'DEFAULT_PATH' do
+    it 'declares the 12 style options in the :root rule' do
+      options = default_css[/:root \{.*?^\}/m].scan(/^\s*(--pd-[\w-]+):/).flatten
+      expect(options.size).to eq(12)
+    end
+  end
+
   describe '#read' do
     it 'reads the default CSS without a user file' do
       expect(described_class.new.read).to eq(default_css)
