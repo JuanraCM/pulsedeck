@@ -17,6 +17,8 @@ const minMaxLabels = {
     ctx.restore();
   }
 };
+// Chart.js treats undefined as "scale automatically".
+const range = (v) => (v === undefined ? undefined : Number(v));
 const graphs = [];
 for (const canvas of document.querySelectorAll('canvas[data-graph]')) {
   const readings = Number(canvas.dataset.readings);
@@ -36,7 +38,7 @@ for (const canvas of document.querySelectorAll('canvas[data-graph]')) {
       maintainAspectRatio: false,
       layout: { padding: { top: LABEL_HEIGHT, bottom: LABEL_HEIGHT } },
       plugins: { legend: { display: false }, tooltip: { enabled: false } },
-      scales: { x: { display: false }, y: { display: false } }
+      scales: { x: { display: false }, y: { display: false, min: range(canvas.dataset.min), max: range(canvas.dataset.max) } }
     }
   });
   graphs.push({ id: canvas.dataset.graph, chart });

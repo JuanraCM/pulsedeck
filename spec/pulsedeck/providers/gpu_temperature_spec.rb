@@ -17,4 +17,10 @@ RSpec.describe Pulsedeck::Providers::GpuTemperature do
     expect(provider.label).to eq('GPU temperature')
     expect(provider.unit).to eq('°C')
   end
+
+  it 'has no range', :aggregate_failures do
+    provider = described_class.new
+    expect(provider.min).to be_nil
+    expect(provider.max).to be_nil
+  end
 end

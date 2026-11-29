@@ -19,6 +19,15 @@ module Pulsedeck
         bytes = Hwmon.read_integer(driver: 'amdgpu', file: 'device/mem_info_vram_used')
         bytes && (bytes / (1024.0**3))
       end
+
+      sig { override.returns(T.nilable(Float)) }
+      def min = 0.0
+
+      sig { override.returns(T.nilable(Float)) }
+      def max
+        bytes = Hwmon.read_integer(driver: 'amdgpu', file: 'device/mem_info_vram_total')
+        bytes && (bytes / (1024.0**3))
+      end
     end
   end
 end

@@ -27,6 +27,14 @@ module Pulsedeck
       def value
         T.cast(read&.round(1), T.nilable(Float))
       end
+
+      # Lowest possible value, or nil when the range is not known (the graph then scales automatically).
+      sig { overridable.returns(T.nilable(Float)) }
+      def min = nil
+
+      # Highest possible value, or nil when the range is not known.
+      sig { overridable.returns(T.nilable(Float)) }
+      def max = nil
     end
   end
 end
