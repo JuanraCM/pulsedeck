@@ -24,24 +24,22 @@ module Pulsedeck
       Config.load.call
     end
 
-    get '/stylesheet.css' do
+    get '/style.css' do
       T.bind(self, Pulsedeck::App)
-      stylesheet = Config.load.stylesheet || halt(404)
-
       content_type 'text/css'
       cache_control :no_cache
-      stylesheet.read
+      Config.load.style.read
     end
 
     get '/events' do
       T.bind(self, Pulsedeck::App)
       version = Config.version
       dashboard = Config.load
-      stylesheet = dashboard.stylesheet
-      stale = -> { Config.version != version || (!stylesheet.nil? && stylesheet.version.nil?) }
+      style = dashboard.style
+      style_version = style.version
+      stale = -> { Config.version != version || style.version != style_version }
       [200, { 'content-type' => 'text/event-stream', 'cache-control' => 'no-cache' },
-       EventStream.new(providers: dashboard.providers, interval: UPDATE_INTERVAL, stale: stale,
-                       style_version: -> { stylesheet&.version })]
+       EventStream.new(providers: dashboard.providers, interval: UPDATE_INTERVAL, stale: stale)]
     end
   end
 end

@@ -114,72 +114,76 @@ RSpec.describe Pulsedeck::App do
     end
   end
 
-  describe 'with a stylesheet in the config' do
+  describe 'with a user style in the config' do
     let(:style_path) { File.join(File.dirname(Pulsedeck::Config.path), 'style.css') }
 
     before do
       FileUtils.mkdir_p(File.dirname(Pulsedeck::Config.path))
       File.write(style_path, ":root { --pd-page-background: #203; }\n")
-      File.write(Pulsedeck::Config.path, "stylesheet: style.css\n#{Pulsedeck::Config::DEFAULT}")
+      File.write(Pulsedeck::Config.path, "style: style.css\n#{Pulsedeck::Config::DEFAULT}")
     end
 
-    it 'links the stylesheet after the default style', :aggregate_failures do
+    it 'has one style link and no inline style', :aggregate_failures do
       get '/'
-      expect(last_response.body)
-        .to match(%r{/css/default\.css\?v=\h{12}">\s*<link rel="stylesheet" href="/stylesheet\.css\?v=\d+"})
-      expect(last_response.body).to include('data-stylesheet')
+      expect(last_response.body.scan('rel="stylesheet"').size).to eq(1)
+      expect(last_response.body).to match(%r{<link rel="stylesheet" href="/style\.css\?v=\h{12}">})
+      expect(last_response.body).not_to include('<style')
     end
 
-    it 'serves the file as CSS', :aggregate_failures do
-      get '/stylesheet.css'
+    it 'serves the default CSS and the user CSS', :aggregate_failures do
+      get '/style.css'
       expect(last_response.status).to eq(200)
       expect(last_response.content_type).to include('text/css')
       expect(last_response.headers['cache-control']).to eq('no-cache')
-      expect(last_response.body).to eq(File.read(style_path))
+      expect(last_response.body).to eq("#{File.read(Pulsedeck::Style::DEFAULT_PATH)}\n#{File.read(style_path)}")
     end
 
     it 'shows the error page when the file is missing', :aggregate_failures do
       FileUtils.rm(style_path)
       get '/'
       expect(last_response.status).to eq(500)
-      expect(last_response.body).to include(style_path, 'http-equiv="refresh"')
+      expect(last_response.body).to include(style_path, 'http-equiv="refresh"', '/css/default.css?v=')
       expect(last_response.body).not_to include('class="panel"')
     end
   end
 
-  describe 'GET /events with a stylesheet in the config' do
+  describe 'GET /events with a user style in the config' do
     let(:style_path) { File.join(File.dirname(Pulsedeck::Config.path), 'style.css') }
 
     before do
       FileUtils.mkdir_p(File.dirname(Pulsedeck::Config.path))
       File.write(style_path, 'a {}')
-      File.write(Pulsedeck::Config.path, "stylesheet: style.css\n#{Pulsedeck::Config::DEFAULT}")
+      File.write(Pulsedeck::Config.path, "style: style.css\n#{Pulsedeck::Config::DEFAULT}")
     end
 
-    it 'starts with the style event', :aggregate_failures do
+    it 'ends the stream when the style content changes' do
       allow(Pulsedeck::EventStream).to receive(:new).and_wrap_original do |original, **args|
-        original.call(**args).tap { |stream| allow(stream).to receive(:sleep).and_raise(StopIteration) }
+        original.call(**args).tap { |stream| allow(stream).to receive(:sleep) { File.write(style_path, 'b {}') } }
       end
       get '/events'
-      expect(last_response.body).to start_with("event: style\ndata: ").and include("\n\ndata: {")
+      expect(last_response.body.scan('data: ').size).to eq(1)
     end
 
-    it 'ends the stream when the stylesheet is not readable' do
-      allow_any_instance_of(Pulsedeck::Stylesheet).to receive(:version).and_return(nil) # rubocop:disable RSpec/AnyInstance
+    it 'ends the stream when the user file is deleted' do
+      allow(Pulsedeck::EventStream).to receive(:new).and_wrap_original do |original, **args|
+        original.call(**args).tap { |stream| allow(stream).to receive(:sleep) { FileUtils.rm(style_path) } }
+      end
       get '/events'
-      expect(last_response.body).to be_empty
+      expect(last_response.body.scan('data: ').size).to eq(1)
     end
   end
 
-  describe 'without a stylesheet in the config' do
-    it 'has no stylesheet link', :aggregate_failures do
+  describe 'without a user style in the config' do
+    it 'links the default CSS', :aggregate_failures do
       get '/'
-      expect(last_response.body).not_to include('stylesheet.css')
+      expect(last_response.body.scan('rel="stylesheet"').size).to eq(1)
+      expect(last_response.body).to include('/css/default.css?v=')
     end
 
-    it 'returns 404 for /stylesheet.css' do
-      get '/stylesheet.css'
-      expect(last_response.status).to eq(404)
+    it 'serves the default CSS for /style.css', :aggregate_failures do
+      get '/style.css'
+      expect(last_response.status).to eq(200)
+      expect(last_response.body).to eq(File.read(Pulsedeck::Style::DEFAULT_PATH))
     end
   end
 
@@ -197,8 +201,7 @@ RSpec.describe Pulsedeck::App do
 
     it 'serves the event stream script', :aggregate_failures do
       expect(last_response.status).to eq(200)
-      expect(last_response.body).to include("EventSource('/events')", 'location.reload()', 'pulsedeck:values',
-                                            "addEventListener('style'", 'pulsedeck:style')
+      expect(last_response.body).to include("EventSource('/events')", 'location.reload()', 'pulsedeck:values')
       expect(last_response.body).not_to include('fetch(')
     end
   end
@@ -209,8 +212,7 @@ RSpec.describe Pulsedeck::App do
     it 'serves the graph script', :aggregate_failures do
       expect(last_response.status).to eq(200)
       expect(last_response.body).to include(
-        'new Chart(', 'data-graph', 'minMaxLabels', 'pulsedeck:values', 'getComputedStyle', '--pd-graph-line',
-        'pulsedeck:style'
+        'new Chart(', 'data-graph', 'minMaxLabels', 'pulsedeck:values', 'getComputedStyle', '--pd-graph-line'
       )
     end
   end

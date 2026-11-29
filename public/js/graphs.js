@@ -11,14 +11,6 @@ function readStyle(canvas) {
     font: computed.fontFamily
   };
 }
-// Reads the style again and updates the colors of one chart.
-function applyStyle(chart) {
-  chart.$pulsedeck = readStyle(chart.canvas);
-  const dataset = chart.data.datasets[0];
-  dataset.borderColor = chart.$pulsedeck.line;
-  dataset.backgroundColor = chart.$pulsedeck.fill;
-  chart.update('none');
-}
 // Draws the max value above the line area and the min value below it, at the left edge.
 // The Y axis is hidden, so it takes no width and the line never goes over the labels.
 const minMaxLabels = {
@@ -79,7 +71,4 @@ document.addEventListener('pulsedeck:values', (event) => {
     data.shift();
     chart.update('none');
   }
-});
-document.addEventListener('pulsedeck:style', () => {
-  for (const { chart } of graphs) applyStyle(chart);
 });

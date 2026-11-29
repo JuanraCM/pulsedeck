@@ -58,18 +58,18 @@ module Pulsedeck
 
       Views::Dashboard.new(columns: grid.fetch('columns'), rows: grid.fetch('rows'),
                            widgets: widgets.map { |widget| build_widget(widget) },
-                           stylesheet: build_stylesheet(data['stylesheet'], config_path))
+                           style: build_style(data['style'], config_path))
     end
 
-    # The optional stylesheet is read once, so a missing or unreadable file is an error at once.
-    sig { params(value: T.untyped, config_path: String).returns(T.nilable(Stylesheet)) }
-    def self.build_stylesheet(value, config_path)
-      return nil if value.nil?
-      raise TypeError, '"stylesheet" must be a path' unless value.is_a?(String)
+    # The optional user CSS file is read once, so a missing or unreadable file is an error at once.
+    sig { params(value: T.untyped, config_path: String).returns(Style) }
+    def self.build_style(value, config_path)
+      return Style.new if value.nil?
+      raise TypeError, '"style" must be a path' unless value.is_a?(String)
 
-      Stylesheet.new(File.expand_path(value, File.dirname(config_path))).tap(&:read)
+      Style.new(custom: File.expand_path(value, File.dirname(config_path))).tap(&:read)
     rescue SystemCallError => e
-      raise Error, "#{config_path}: stylesheet: #{e.message}"
+      raise Error, "#{config_path}: style: #{e.message}"
     end
 
     sig { params(data: T::Hash[T.untyped, T.untyped], key: String).returns(T::Hash[T.untyped, T.untyped]) }
@@ -113,7 +113,7 @@ module Pulsedeck
       end
     end
 
-    private_class_method :write_default, :build, :build_stylesheet, :fetch_hash, :build_widget, :build_typed,
+    private_class_method :write_default, :build, :build_style, :fetch_hash, :build_widget, :build_typed,
                          :provider_class
   end
 end

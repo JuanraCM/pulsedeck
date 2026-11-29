@@ -17,21 +17,3 @@ source.onmessage = (event) => {
   }
   document.dispatchEvent(new CustomEvent('pulsedeck:values', { detail: values }));
 };
-source.addEventListener('style', (event) => {
-  const links = document.querySelectorAll('link[data-stylesheet]');
-  const current = links[links.length - 1];
-  if (!current) return;
-  const href = `/stylesheet.css?v=${encodeURIComponent(event.data)}`;
-  if (current.getAttribute('href') === href) return;
-  // The new link is added next to the old one. The old one is removed after the new one has loaded, so the page never has no style.
-  const next = current.cloneNode();
-  next.setAttribute('href', href);
-  next.addEventListener('load', () => {
-    for (const link of document.querySelectorAll('link[data-stylesheet]')) {
-      if (link !== next) link.remove();
-    }
-    document.dispatchEvent(new CustomEvent('pulsedeck:style'));
-  });
-  next.addEventListener('error', () => next.remove());
-  current.after(next);
-});

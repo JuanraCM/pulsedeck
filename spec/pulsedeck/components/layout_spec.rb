@@ -15,6 +15,7 @@ RSpec.describe Pulsedeck::Components::Layout do
   end
 
   it 'links the default CSS in the head' do
-    expect(described_class.new.call { 'x' }).to match(%r{<link rel="stylesheet" href="/css/default\.css\?v=\h{12}">})
+    html = described_class.new(style: Pulsedeck::Style.new).call { 'x' }
+    expect(html).to match(%r{<link rel="stylesheet" href="/css/default\.css\?v=\h{12}">})
   end
 end

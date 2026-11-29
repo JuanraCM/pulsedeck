@@ -7,19 +7,19 @@ module Pulsedeck
     class Dashboard < Phlex::HTML
       extend T::Sig
 
-      sig { returns(T.nilable(Stylesheet)) }
-      attr_reader :stylesheet
+      sig { returns(Style) }
+      attr_reader :style
 
       sig do
         params(columns: Integer, rows: Integer, widgets: T::Array[Components::Widget],
-               stylesheet: T.nilable(Stylesheet)).void
+               style: Style).void
       end
-      def initialize(columns:, rows:, widgets:, stylesheet: nil)
+      def initialize(columns:, rows:, widgets:, style: Style.new)
         widgets.each { |widget| check_bounds(widget.placement, columns, rows) }
         @columns = columns
         @rows = rows
         @widgets = widgets
-        @stylesheet = stylesheet
+        @style = style
         super()
       end
 
@@ -30,7 +30,7 @@ module Pulsedeck
 
       sig { void }
       def view_template
-        render Components::Layout.new(stylesheet: stylesheet) do
+        render Components::Layout.new(style: style) do
           render Components::Grid.new(columns: @columns, rows: @rows) do
             @widgets.each { |widget| render widget }
           end

@@ -3,7 +3,7 @@ grid:
   columns: 3
   rows: 4
 
-# stylesheet: style.css # Optional. Path to a CSS file, relative to this file. See the README.
+# style: style.css # Optional. Path to a CSS file, relative to this file. See the README.
 
 # Each widget has a provider and a placement.
 # column and row start at 1. width and height are optional (default 1).
