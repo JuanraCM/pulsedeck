@@ -18,7 +18,7 @@ module Pulsedeck
 
       sig { void }
       def view_template
-        render Components::Layout.new(refresh: RETRY_SECONDS) do
+        render Components::Layout.new(style: Style.new, refresh: RETRY_SECONDS) do
           pre(class: 'error') { @message }
         end
       end

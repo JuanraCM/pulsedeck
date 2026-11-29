@@ -22,6 +22,8 @@ grid:
   columns: 3
   rows: 4
 
+# style: style.css # Optional. Path to a CSS file, relative to this file. See the README.
+
 # Each widget has a provider and a placement.
 # column and row start at 1. width and height are optional (default 1).
 # type is optional: value (default) or line_graph. readings is optional for line_graph: number of past readings (default 60).
@@ -74,6 +76,63 @@ Example of a `line_graph` widget:
 ```
 
 The dashboard reloads itself when you change the config file.
+
+### Custom style
+
+You can change the look of the dashboard with your own CSS file. Set the optional top-level key `style` in the config file:
+
+```yaml
+style: style.css
+```
+
+- A relative path is relative to the folder of the config file. An absolute path and `~` also work.
+- Pulsedeck serves your file after the default CSS in one file, `/style.css`. Your rules override the default rules.
+- When you change the file, the dashboard reloads in about 1 second.
+- If the file is missing or Pulsedeck cannot read it, the page shows the error page with the path and the reason. The dashboard returns when the file is good again.
+- Without `style`, the dashboard uses the default style.
+
+The default CSS has a fixed set of CSS custom properties. Override these properties. Do not depend on other class names.
+
+| Property | Default | What it changes |
+| --- | --- | --- |
+| `--pd-font` | `sans-serif` | Font of the page text and of the graph labels. |
+| `--pd-value-font` | `var(--pd-font)` | Font of the values. |
+| `--pd-text-color` | `#eee` | Color of the page text. |
+| `--pd-page-background` | `#111` | Background of the page. |
+| `--pd-widget-background` | `#1b1b1b` | Background of each widget. |
+| `--pd-widget-border` | `1px solid #444` | Border of each widget (CSS `border` shorthand). |
+| `--pd-widget-radius` | `8px` | Corner radius of each widget. |
+| `--pd-title-color` | `#999` | Color of the widget title. |
+| `--pd-subtitle-color` | `#999` | Color of the minimum and maximum labels of a graph. |
+| `--pd-value-color` | `var(--pd-text-color)` | Color of the values. |
+| `--pd-graph-line` | `#4fc3f7` | Color of the graph line. |
+| `--pd-graph-fill` | `transparent` | Color of the area under the graph line. |
+
+To set a property for all widgets, use `:root`. To set a property for one widget, use the selector `.panel[data-provider="<id>"]`. `<id>` is the provider id, for example `cpu_load`. Two widgets with the same provider have the same selector. The graph colors also follow the widget rule.
+
+Fonts: use a font name that the system has. To use a web font, put an `@import url(...)` rule at the start of your CSS file. Pulsedeck does not serve font files.
+
+Example `style.css`:
+
+```css
+:root {
+  --pd-font: "DejaVu Sans", sans-serif;
+  --pd-value-font: "DejaVu Sans Mono", monospace;
+  --pd-page-background: #0d1b2a;
+  --pd-text-color: #e0e1dd;
+  --pd-widget-background: #1b263b;
+  --pd-widget-border: 2px solid #415a77;
+  --pd-widget-radius: 16px;
+  --pd-title-color: #778da9;
+  --pd-subtitle-color: #778da9;
+  --pd-graph-line: #e0e1dd;
+}
+
+.panel[data-provider="cpu_load"] {
+  --pd-graph-line: #f4a261;
+  --pd-graph-fill: rgba(244, 162, 97, 0.2);
+}
+```
 
 ## NixOS
 

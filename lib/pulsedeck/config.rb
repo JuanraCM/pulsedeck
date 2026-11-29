@@ -37,7 +37,7 @@ module Pulsedeck
     sig { params(path: String).returns(Views::Dashboard) }
     def self.load(path = self.path)
       write_default(path) unless File.exist?(path)
-      build(T.let(YAML.safe_load_file(path), T.untyped))
+      build(T.let(YAML.safe_load_file(path), T.untyped), path)
     rescue Psych::SyntaxError, KeyError, TypeError, ArgumentError => e
       raise Error, "#{path}: #{e.message}"
     end
@@ -48,8 +48,8 @@ module Pulsedeck
       File.write(path, DEFAULT)
     end
 
-    sig { params(data: T.untyped).returns(Views::Dashboard) }
-    def self.build(data)
+    sig { params(data: T.untyped, config_path: String).returns(Views::Dashboard) }
+    def self.build(data, config_path)
       raise TypeError, 'The file must contain a mapping' unless data.is_a?(Hash)
 
       grid = fetch_hash(data, 'grid')
@@ -57,7 +57,19 @@ module Pulsedeck
       raise TypeError, '"widgets" must be a list' unless widgets.is_a?(Array)
 
       Views::Dashboard.new(columns: grid.fetch('columns'), rows: grid.fetch('rows'),
-                           widgets: widgets.map { |widget| build_widget(widget) })
+                           widgets: widgets.map { |widget| build_widget(widget) },
+                           style: build_style(data['style'], config_path))
+    end
+
+    # The optional user CSS file is read once, so a missing or unreadable file is an error at once.
+    sig { params(value: T.untyped, config_path: String).returns(Style) }
+    def self.build_style(value, config_path)
+      return Style.new if value.nil?
+      raise TypeError, '"style" must be a path' unless value.is_a?(String)
+
+      Style.new(custom: File.expand_path(value, File.dirname(config_path))).tap(&:read)
+    rescue SystemCallError => e
+      raise Error, "#{config_path}: style: #{e.message}"
     end
 
     sig { params(data: T::Hash[T.untyped, T.untyped], key: String).returns(T::Hash[T.untyped, T.untyped]) }
@@ -101,6 +113,7 @@ module Pulsedeck
       end
     end
 
-    private_class_method :write_default, :build, :fetch_hash, :build_widget, :build_typed, :provider_class
+    private_class_method :write_default, :build, :build_style, :fetch_hash, :build_widget, :build_typed,
+                         :provider_class
   end
 end

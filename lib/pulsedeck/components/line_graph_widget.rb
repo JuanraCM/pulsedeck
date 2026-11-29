@@ -25,7 +25,7 @@ module Pulsedeck
 
       sig { void }
       def view_template
-        render(Panel.new(title: @provider.label, placement: @placement)) do
+        render(Panel.new(provider: @provider, placement: @placement)) do
           div(class: 'graph-widget') do
             value_span
             div(class: 'graph') do
