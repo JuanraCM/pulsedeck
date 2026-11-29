@@ -12,4 +12,9 @@ RSpec.describe Pulsedeck::Components::Layout do
   it 'uses the style options in the page CSS', :aggregate_failures do
     expect(described_class::CSS).to include('var(--pd-page-background)', 'var(--pd-widget-border)')
   end
+
+  it 'documents every style option in the README' do
+    readme = File.read(File.expand_path('../../../README.md', __dir__))
+    expect(options.keys.reject { |name| readme.include?("`#{name}`") }).to be_empty
+  end
 end
