@@ -15,9 +15,10 @@ RSpec.describe Pulsedeck::Style do
       expect(described_class.new.read).to eq(default_css)
     end
 
-    it 'joins the default CSS and the user CSS' do
+    it 'imports the default CSS before the user CSS' do
       File.write(path, 'a { color: red; }')
-      expect(described_class.new(custom: path).read).to eq("#{default_css}\na { color: red; }")
+      default_url = Pulsedeck::Assets.url('/css/default.css')
+      expect(described_class.new(custom: path).read).to eq(%(@import url("#{default_url}");\na { color: red; }))
     end
 
     it 'raises SystemCallError when the user file is missing' do

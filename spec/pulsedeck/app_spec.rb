@@ -130,12 +130,12 @@ RSpec.describe Pulsedeck::App do
       expect(last_response.body).not_to include('<style')
     end
 
-    it 'serves the default CSS and the user CSS', :aggregate_failures do
+    it 'serves the default CSS import and the user CSS', :aggregate_failures do
       get '/style.css'
       expect(last_response.status).to eq(200)
       expect(last_response.content_type).to include('text/css')
       expect(last_response.headers['cache-control']).to eq('no-cache')
-      expect(last_response.body).to eq("#{File.read(Pulsedeck::Style::DEFAULT_PATH)}\n#{File.read(style_path)}")
+      expect(last_response.body).to eq(Pulsedeck::Style.new(custom: style_path).read)
     end
 
     it 'shows the error page when the file is missing', :aggregate_failures do

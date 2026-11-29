@@ -17,13 +17,16 @@ module Pulsedeck
       @custom = custom
     end
 
-    # The default CSS, then the user CSS. Raises SystemCallError when a file cannot be read.
+    # Without a user file: the default CSS.
+    # With a user file: an @import of the default CSS, then the user CSS. The @import comes first,
+    # so the user CSS can also start with @import rules (for example, for web fonts).
+    # Raises SystemCallError when a file cannot be read.
     sig { returns(String) }
     def read
       path = custom
       return File.read(DEFAULT_PATH) unless path
 
-      "#{File.read(DEFAULT_PATH)}\n#{File.read(path)}"
+      "@import url(\"#{Assets.url('/css/default.css')}\");\n#{File.read(path)}"
     end
 
     # A digest of the CSS content, or nil when a file is missing or not readable.

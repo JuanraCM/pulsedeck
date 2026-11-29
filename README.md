@@ -110,7 +110,7 @@ The default CSS has a fixed set of CSS custom properties. Override these propert
 
 To set a property for all widgets, use `:root`. To set a property for one widget, use the selector `.panel[data-provider="<id>"]`. `<id>` is the provider id, for example `cpu_load`. Two widgets with the same provider have the same selector. The graph colors also follow the widget rule.
 
-Fonts: use a font name that the system has. Pulsedeck does not serve font files. An `@import` rule does not work, because your CSS comes after the default CSS.
+Fonts: use a font name that the system has. To use a web font, put an `@import url(...)` rule at the start of your CSS file. Pulsedeck does not serve font files.
 
 Example `style.css`:
 
