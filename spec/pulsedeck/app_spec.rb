@@ -135,6 +135,30 @@ RSpec.describe Pulsedeck::App do
     end
   end
 
+  describe 'GET /events with a stylesheet in the config' do
+    let(:style_path) { File.join(File.dirname(Pulsedeck::Config.path), 'style.css') }
+
+    before do
+      FileUtils.mkdir_p(File.dirname(Pulsedeck::Config.path))
+      File.write(style_path, 'a {}')
+      File.write(Pulsedeck::Config.path, "stylesheet: style.css\n#{Pulsedeck::Config::DEFAULT}")
+    end
+
+    it 'starts with the style event', :aggregate_failures do
+      allow(Pulsedeck::EventStream).to receive(:new).and_wrap_original do |original, **args|
+        original.call(**args).tap { |stream| allow(stream).to receive(:sleep).and_raise(StopIteration) }
+      end
+      get '/events'
+      expect(last_response.body).to start_with("event: style\ndata: ").and include("\n\ndata: {")
+    end
+
+    it 'ends the stream when the stylesheet is not readable' do
+      allow_any_instance_of(Pulsedeck::Stylesheet).to receive(:version).and_return(nil) # rubocop:disable RSpec/AnyInstance
+      get '/events'
+      expect(last_response.body).to be_empty
+    end
+  end
+
   describe 'without a stylesheet in the config' do
     it 'has no stylesheet link', :aggregate_failures do
       get '/'
@@ -161,7 +185,8 @@ RSpec.describe Pulsedeck::App do
 
     it 'serves the event stream script', :aggregate_failures do
       expect(last_response.status).to eq(200)
-      expect(last_response.body).to include("EventSource('/events')", 'location.reload()', 'pulsedeck:values')
+      expect(last_response.body).to include("EventSource('/events')", 'location.reload()', 'pulsedeck:values',
+                                            "addEventListener('style'", 'pulsedeck:style')
       expect(last_response.body).not_to include('fetch(')
     end
   end
@@ -172,7 +197,8 @@ RSpec.describe Pulsedeck::App do
     it 'serves the graph script', :aggregate_failures do
       expect(last_response.status).to eq(200)
       expect(last_response.body).to include(
-        'new Chart(', 'data-graph', 'minMaxLabels', 'pulsedeck:values', 'getComputedStyle', '--pd-graph-line'
+        'new Chart(', 'data-graph', 'minMaxLabels', 'pulsedeck:values', 'getComputedStyle', '--pd-graph-line',
+        'pulsedeck:style'
       )
     end
   end

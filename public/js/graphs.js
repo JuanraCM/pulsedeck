@@ -75,3 +75,6 @@ document.addEventListener('pulsedeck:values', (event) => {
     chart.update('none');
   }
 });
+document.addEventListener('pulsedeck:style', () => {
+  for (const { chart } of graphs) applyStyle(chart);
+});

@@ -36,9 +36,12 @@ module Pulsedeck
     get '/events' do
       T.bind(self, Pulsedeck::App)
       version = Config.version
-      providers = Config.load.providers
+      dashboard = Config.load
+      stylesheet = dashboard.stylesheet
+      stale = -> { Config.version != version || (!stylesheet.nil? && stylesheet.version.nil?) }
       [200, { 'content-type' => 'text/event-stream', 'cache-control' => 'no-cache' },
-       EventStream.new(providers: providers, interval: UPDATE_INTERVAL, stale: -> { Config.version != version })]
+       EventStream.new(providers: dashboard.providers, interval: UPDATE_INTERVAL, stale: stale,
+                       style_version: -> { stylesheet&.version })]
     end
   end
 end
