@@ -128,7 +128,7 @@ RSpec.describe Pulsedeck::App do
     it 'serves the graph script', :aggregate_failures do
       expect(last_response.status).to eq(200)
       expect(last_response.body).to include(
-        'new Chart(', 'data-graph', 'minMaxLabels', 'pulsedeck:values'
+        'new Chart(', 'data-graph', 'minMaxLabels', 'pulsedeck:values', 'getComputedStyle', '--pd-graph-line'
       )
     end
   end

@@ -7,17 +7,17 @@ module Pulsedeck
     class Panel < Phlex::HTML
       extend T::Sig
 
-      sig { params(title: String, placement: Placement).void }
-      def initialize(title:, placement:)
-        @title = title
+      sig { params(provider: Providers::Base, placement: Placement).void }
+      def initialize(provider:, placement:)
+        @provider = provider
         @placement = placement
         super()
       end
 
       sig { params(block: T.proc.void).void }
       def view_template(&block)
-        section(class: 'panel', style: style) do
-          h2(class: 'panel-title') { @title }
+        section(class: 'panel', style: style, data: { provider: @provider.id }) do
+          h2(class: 'panel-title') { @provider.label }
           div(class: 'panel-body', &block)
         end
       end

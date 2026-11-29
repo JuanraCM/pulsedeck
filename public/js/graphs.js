@@ -1,4 +1,24 @@
 const LABEL_HEIGHT = 16;
+// Reads the style options (CSS custom properties) that apply to one canvas.
+// The canvas is used, so a style for one widget also works for its graph.
+function readStyle(canvas) {
+  const computed = getComputedStyle(canvas);
+  const read = (name) => computed.getPropertyValue(name).trim();
+  return {
+    line: read('--pd-graph-line'),
+    fill: read('--pd-graph-fill'),
+    subtitle: read('--pd-subtitle-color'),
+    font: computed.fontFamily
+  };
+}
+// Reads the style again and updates the colors of one chart.
+function applyStyle(chart) {
+  chart.$pulsedeck = readStyle(chart.canvas);
+  const dataset = chart.data.datasets[0];
+  dataset.borderColor = chart.$pulsedeck.line;
+  dataset.backgroundColor = chart.$pulsedeck.fill;
+  chart.update('none');
+}
 // Draws the max value above the line area and the min value below it, at the left edge.
 // The Y axis is hidden, so it takes no width and the line never goes over the labels.
 const minMaxLabels = {
@@ -8,8 +28,9 @@ const minMaxLabels = {
     const unit = chart.canvas.dataset.unit;
     const format = (v) => `${Number(v.toFixed(2))} ${unit}`;
     ctx.save();
-    ctx.font = '12px sans-serif';
-    ctx.fillStyle = '#999';
+    const style = chart.$pulsedeck;
+    ctx.font = `12px ${style.font}`;
+    ctx.fillStyle = style.subtitle;
     ctx.textBaseline = 'bottom';
     ctx.fillText(format(y.max), chartArea.left, chartArea.top - 2);
     ctx.textBaseline = 'top';
@@ -20,13 +41,15 @@ const minMaxLabels = {
 const graphs = [];
 for (const canvas of document.querySelectorAll('canvas[data-graph]')) {
   const readings = Number(canvas.dataset.readings);
+  const style = readStyle(canvas);
   const chart = new Chart(canvas, {
     type: 'line',
     data: {
       labels: new Array(readings).fill(''),
       datasets: [{
         data: new Array(readings).fill(null),
-        borderColor: '#4fc3f7', borderWidth: 2, pointRadius: 0, tension: 0
+        borderColor: style.line, backgroundColor: style.fill, fill: true,
+        borderWidth: 2, pointRadius: 0, tension: 0
       }]
     },
     plugins: [minMaxLabels],
@@ -39,6 +62,7 @@ for (const canvas of document.querySelectorAll('canvas[data-graph]')) {
       scales: { x: { display: false }, y: { display: false } }
     }
   });
+  chart.$pulsedeck = style;
   graphs.push({ id: canvas.dataset.graph, chart });
 }
 document.addEventListener('pulsedeck:values', (event) => {
