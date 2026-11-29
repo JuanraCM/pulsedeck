@@ -22,6 +22,28 @@ RSpec.describe Pulsedeck::Components::LineGraphWidget do
     expect(html).not_to include('<canvas data-metric', 'data-metric="alpha" data-graph')
   end
 
+  it 'renders no range attributes when the provider has no range', :aggregate_failures do
+    expect(html).not_to include('data-min')
+    expect(html).not_to include('data-max')
+  end
+
+  context 'with a provider range' do
+    let(:provider) do
+      Class.new(Pulsedeck::Providers::Base) do
+        define_method(:id) { 'alpha' }
+        define_method(:label) { 'Alpha' }
+        define_method(:unit) { '%' }
+        define_method(:read) { 1.0 }
+        define_method(:min) { 0.0 }
+        define_method(:max) { 100.0 }
+      end.new
+    end
+
+    it 'renders the range attributes', :aggregate_failures do
+      expect(html).to include('data-min="0.0"', 'data-max="100.0"')
+    end
+  end
+
   it 'renders the current value in a live-updated span', :aggregate_failures do
     expect(html).to include('<span class="value" data-metric="alpha" data-unit="W">1.0 W</span>')
   end

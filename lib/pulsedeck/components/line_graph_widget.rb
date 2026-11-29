@@ -29,7 +29,8 @@ module Pulsedeck
           div(class: 'graph-widget') do
             value_span
             div(class: 'graph') do
-              canvas(data: { graph: @provider.id, readings: @readings, unit: @provider.unit })
+              canvas(data: { graph: @provider.id, readings: @readings, unit: @provider.unit,
+                             min: @provider.min, max: @provider.max })
             end
           end
         end
