@@ -24,6 +24,15 @@ module Pulsedeck
       Config.load.call
     end
 
+    get '/stylesheet.css' do
+      T.bind(self, Pulsedeck::App)
+      stylesheet = Config.load.stylesheet || halt(404)
+
+      content_type 'text/css'
+      headers 'cache-control' => 'no-cache'
+      stylesheet.read
+    end
+
     get '/events' do
       T.bind(self, Pulsedeck::App)
       version = Config.version

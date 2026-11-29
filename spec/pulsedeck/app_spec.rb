@@ -103,6 +103,50 @@ RSpec.describe Pulsedeck::App do
     end
   end
 
+  describe 'with a stylesheet in the config' do
+    let(:style_path) { File.join(File.dirname(Pulsedeck::Config.path), 'style.css') }
+
+    before do
+      FileUtils.mkdir_p(File.dirname(Pulsedeck::Config.path))
+      File.write(style_path, ":root { --pd-page-background: #203; }\n")
+      File.write(Pulsedeck::Config.path, "stylesheet: style.css\n#{Pulsedeck::Config::DEFAULT}")
+    end
+
+    it 'links the stylesheet after the default style', :aggregate_failures do
+      get '/'
+      expect(last_response.body).to match(%r{</style>\s*<link rel="stylesheet" href="/stylesheet\.css\?v=\d+"})
+      expect(last_response.body).to include('data-stylesheet')
+    end
+
+    it 'serves the file as CSS', :aggregate_failures do
+      get '/stylesheet.css'
+      expect(last_response.status).to eq(200)
+      expect(last_response.content_type).to include('text/css')
+      expect(last_response.headers['cache-control']).to eq('no-cache')
+      expect(last_response.body).to eq(File.read(style_path))
+    end
+
+    it 'shows the error page when the file is missing', :aggregate_failures do
+      FileUtils.rm(style_path)
+      get '/'
+      expect(last_response.status).to eq(500)
+      expect(last_response.body).to include(style_path, 'http-equiv="refresh"')
+      expect(last_response.body).not_to include('class="panel"')
+    end
+  end
+
+  describe 'without a stylesheet in the config' do
+    it 'has no stylesheet link', :aggregate_failures do
+      get '/'
+      expect(last_response.body).not_to include('stylesheet.css')
+    end
+
+    it 'returns 404 for /stylesheet.css' do
+      get '/stylesheet.css'
+      expect(last_response.status).to eq(404)
+    end
+  end
+
   describe 'GET /vendor/chart.umd.min.js' do
     before { get '/vendor/chart.umd.min.js' }
 

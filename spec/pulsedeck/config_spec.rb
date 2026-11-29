@@ -179,4 +179,41 @@ RSpec.describe Pulsedeck::Config do
       expect { described_class.load(path) }.to raise_error(described_class::Error, /cpu_temperature/)
     end
   end
+
+  describe 'the stylesheet key' do
+    let(:header) { "grid:\n  columns: 1\n  rows: 1\nwidgets: []\n" }
+
+    it 'is nil without the key' do
+      write.call(header)
+      expect(described_class.load(path).stylesheet).to be_nil
+    end
+
+    it 'resolves a relative path against the config folder', :aggregate_failures do
+      File.write(File.join(File.dirname(path), 'style.css'), 'a {}') if FileUtils.mkdir_p(File.dirname(path))
+      write.call("#{header}stylesheet: style.css\n")
+      stylesheet = described_class.load(path).stylesheet
+      expect(stylesheet.path).to eq(File.join(File.dirname(path), 'style.css'))
+      expect(stylesheet.read).to eq('a {}')
+    end
+
+    it 'keeps an absolute path' do
+      absolute = File.join(dir, 'abs.css')
+      File.write(absolute, 'a {}')
+      write.call("#{header}stylesheet: #{absolute}\n")
+      expect(described_class.load(path).stylesheet.path).to eq(absolute)
+    end
+
+    it 'raises an error for a value that is not a string' do
+      write.call("#{header}stylesheet: [1]\n")
+      expect { described_class.load(path) }.to raise_error(described_class::Error, /"stylesheet" must be a path/)
+    end
+
+    it 'raises an error with the config path and the stylesheet path for a missing file', :aggregate_failures do
+      write.call("#{header}stylesheet: nope.css\n")
+      expect { described_class.load(path) }.to raise_error(described_class::Error) do |error|
+        expect(error.message).to start_with(path)
+        expect(error.message).to include(File.join(File.dirname(path), 'nope.css'))
+      end
+    end
+  end
 end

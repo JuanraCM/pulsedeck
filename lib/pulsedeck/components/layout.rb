@@ -54,9 +54,11 @@ module Pulsedeck
       CSS
 
       # refresh: seconds after which the browser reloads the page. Nil means never.
-      sig { params(refresh: T.nilable(Integer)).void }
-      def initialize(refresh: nil)
+      # stylesheet: the user stylesheet. The page links it after the default CSS.
+      sig { params(refresh: T.nilable(Integer), stylesheet: T.nilable(Stylesheet)).void }
+      def initialize(refresh: nil, stylesheet: nil)
         @refresh = refresh
+        @stylesheet = stylesheet
         super()
       end
 
@@ -78,6 +80,14 @@ module Pulsedeck
         meta(name: 'viewport', content: 'width=device-width, initial-scale=1')
         title { 'Pulsedeck' }
         style { raw safe(CSS) }
+        stylesheet_tag
+      end
+
+      sig { void }
+      def stylesheet_tag
+        return unless @stylesheet
+
+        link(rel: 'stylesheet', href: "/stylesheet.css?v=#{@stylesheet.version}", data: { stylesheet: true })
       end
 
       # Phlex marks http-equiv as unsafe, so the value is given as `safe`. It is a fixed string.
