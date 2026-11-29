@@ -22,7 +22,7 @@ grid:
   columns: 3
   rows: 4
 
-# stylesheet: style.css # Optional. Path to a CSS file, relative to this file. See the README.
+# style: style.css # Optional. Path to a CSS file, relative to this file. See the README.
 
 # Each widget has a provider and a placement.
 # column and row start at 1. width and height are optional (default 1).
@@ -79,17 +79,17 @@ The dashboard reloads itself when you change the config file.
 
 ### Custom style
 
-You can change the look of the dashboard with your own CSS file. Set the optional top-level key `stylesheet` in the config file:
+You can change the look of the dashboard with your own CSS file. Set the optional top-level key `style` in the config file:
 
 ```yaml
-stylesheet: style.css
+style: style.css
 ```
 
 - A relative path is relative to the folder of the config file. An absolute path and `~` also work.
-- The page loads your file after the default CSS. Your rules override the default rules.
-- When you change the file, the open page loads the new style in about 1 second. The page does not reload and the graphs keep their history.
+- Pulsedeck serves your file after the default CSS in one file, `/style.css`. Your rules override the default rules.
+- When you change the file, the dashboard reloads in about 1 second.
 - If the file is missing or Pulsedeck cannot read it, the page shows the error page with the path and the reason. The dashboard returns when the file is good again.
-- Without `stylesheet`, the dashboard uses the default style.
+- Without `style`, the dashboard uses the default style.
 
 The default CSS has a fixed set of CSS custom properties. Override these properties. Do not depend on other class names.
 
@@ -110,7 +110,7 @@ The default CSS has a fixed set of CSS custom properties. Override these propert
 
 To set a property for all widgets, use `:root`. To set a property for one widget, use the selector `.panel[data-provider="<id>"]`. `<id>` is the provider id, for example `cpu_load`. Two widgets with the same provider have the same selector. The graph colors also follow the widget rule.
 
-Fonts: use a font name that the system has. To use a web font, use `@import url(...)` at the start of your CSS file. Pulsedeck does not serve font files.
+Fonts: use a font name that the system has. Pulsedeck does not serve font files. An `@import` rule does not work, because your CSS comes after the default CSS.
 
 Example `style.css`:
 
