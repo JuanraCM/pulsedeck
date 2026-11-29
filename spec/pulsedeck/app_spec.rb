@@ -21,7 +21,18 @@ RSpec.describe Pulsedeck::App do
     it 'renders the 6 panels of the default dashboard and the event stream script', :aggregate_failures do
       expect(last_response.body).not_to include('http-equiv="refresh"')
       expect(last_response.body.scan('class="panel"').size).to eq(7)
-      expect(last_response.body).to include('<script src="/js/events.js"></script>')
+      expect(last_response.body).to match(%r{<script src="/js/events\.js\?v=\h{12}"></script>})
+    end
+
+    it 'has a no-cache header' do
+      expect(last_response.headers['cache-control']).to include('no-cache')
+    end
+
+    it 'serves the fingerprinted events script', :aggregate_failures do
+      src = last_response.body[%r{/js/events\.js\?v=\h{12}}]
+      get src
+      expect(last_response.status).to eq(200)
+      expect(last_response.body).to include('EventSource')
     end
 
     it 'shows a data-metric for each default provider' do

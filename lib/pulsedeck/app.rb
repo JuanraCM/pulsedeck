@@ -8,8 +8,7 @@ module Pulsedeck
 
     UPDATE_INTERVAL = 1.0
 
-    # The default public folder is relative to the Sinatra root (lib/pulsedeck), so set it here.
-    set :public_folder, File.expand_path('../../public', __dir__)
+    set :public_folder, Assets::ROOT
 
     error Config::Error do
       T.bind(self, Pulsedeck::App)
@@ -21,6 +20,7 @@ module Pulsedeck
     get '/' do
       T.bind(self, Pulsedeck::App)
       content_type 'text/html'
+      cache_control :no_cache
       Config.load.call
     end
 

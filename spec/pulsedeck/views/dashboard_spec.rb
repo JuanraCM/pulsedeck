@@ -36,10 +36,15 @@ RSpec.describe Pulsedeck::Views::Dashboard do
       described_class.new(columns: 1, rows: 1, widgets: [graph])
     end
 
+    let(:script_tags) do
+      %w[/vendor/chart.umd.min.js /js/graphs.js /js/events.js].map do |path|
+        %(<script src="#{Pulsedeck::Assets.url(path)}"></script>)
+      end
+    end
+
     it 'loads Chart.js, the graph script and the event script in order', :aggregate_failures do
       html = dashboard.call
-      tags = ['<script src="/vendor/chart.umd.min.js"></script>', '<script src="/js/graphs.js"></script>',
-              '<script src="/js/events.js"></script>']
+      tags = script_tags
       expect(html).to include(*tags, 'data-graph="cpu_load"')
       expect(tags.map { |tag| html.index(tag) }).to eq(tags.map { |tag| html.index(tag) }.sort)
     end

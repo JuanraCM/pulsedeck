@@ -27,9 +27,9 @@ module Pulsedeck
           render Components::Grid.new(columns: @columns, rows: @rows) do
             @widgets.each { |widget| render widget }
           end
-          script(src: '/vendor/chart.umd.min.js')
-          script(src: '/js/graphs.js')
-          script(src: '/js/events.js')
+          script(src: Assets.url('/vendor/chart.umd.min.js'))
+          script(src: Assets.url('/js/graphs.js'))
+          script(src: Assets.url('/js/events.js'))
         end
       end
 
