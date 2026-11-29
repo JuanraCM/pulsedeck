@@ -22,4 +22,10 @@ RSpec.describe Pulsedeck::Providers::GpuPower do
     expect(provider.label).to eq('GPU power')
     expect(provider.unit).to eq('W')
   end
+
+  it 'has no range', :aggregate_failures do
+    provider = described_class.new
+    expect(provider.min).to be_nil
+    expect(provider.max).to be_nil
+  end
 end

@@ -176,6 +176,8 @@
             client.succeed("curl -sf http://server:8080/ | grep 'data-metric=\"cpu_temperature\"'")
             client.succeed("curl -sf http://server:8080/vendor/chart.umd.min.js | grep Chart > /dev/null")
             client.succeed("curl -sf http://server:8080/js/events.js | grep EventSource > /dev/null")
+            client.succeed("curl -sf -D - -o /dev/null http://server:8080/ | grep -i '^cache-control:.*no-cache'")
+            client.succeed("curl -sf http://server:8080$(curl -sf http://server:8080/ | grep -o '/js/events.js?v=[0-9a-f]*') | grep EventSource > /dev/null")
             server.succeed("test -f /home/alice/.config/pulsedeck/config.yml")
             client.fail("curl -sf --max-time 5 http://closed:8080/")
             home.wait_for_unit("pulsedeck.service")

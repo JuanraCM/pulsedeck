@@ -47,4 +47,10 @@ RSpec.describe Pulsedeck::Providers::CpuLoad do
     expect(provider.label).to eq('CPU load')
     expect(provider.unit).to eq('%')
   end
+
+  it 'has a range from 0 to 100', :aggregate_failures do
+    provider = described_class.new
+    expect(provider.min).to eq(0.0)
+    expect(provider.max).to eq(100.0)
+  end
 end
