@@ -29,7 +29,7 @@ module Pulsedeck
       stylesheet = Config.load.stylesheet || halt(404)
 
       content_type 'text/css'
-      headers 'cache-control' => 'no-cache'
+      cache_control :no_cache
       stylesheet.read
     end
 
