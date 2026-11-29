@@ -15,6 +15,12 @@ module Pulsedeck
       def unit = '%'
 
       sig { override.returns(T.nilable(Float)) }
+      def min = 0.0
+
+      sig { override.returns(T.nilable(Float)) }
+      def max = 100.0
+
+      sig { override.returns(T.nilable(Float)) }
       def read
         percent = Hwmon.read_integer(driver: 'amdgpu', file: 'device/gpu_busy_percent')
         percent&.to_f
