@@ -4,6 +4,17 @@
 require 'tmpdir'
 
 RSpec.describe Pulsedeck::Assets do
+  describe '.fingerprint' do
+    it 'gives 12 hex chars of the SHA-256 digest', :aggregate_failures do
+      expect(described_class.fingerprint('one')).to eq(Digest::SHA256.hexdigest('one')[0, 12])
+      expect(described_class.fingerprint('one')).to match(/\A\h{12}\z/)
+    end
+
+    it 'gives another value for other content' do
+      expect(described_class.fingerprint('one')).not_to eq(described_class.fingerprint('two'))
+    end
+  end
+
   describe '.url' do
     let(:root) { Dir.mktmpdir }
     let(:write) { ->(content) { File.write(File.join(root, 'js', 'a.js'), content) } }

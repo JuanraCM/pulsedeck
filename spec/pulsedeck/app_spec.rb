@@ -125,7 +125,8 @@ RSpec.describe Pulsedeck::App do
 
     it 'links the stylesheet after the default style', :aggregate_failures do
       get '/'
-      expect(last_response.body).to match(%r{</style>\s*<link rel="stylesheet" href="/stylesheet\.css\?v=\d+"})
+      expect(last_response.body)
+        .to match(%r{/css/default\.css\?v=\h{12}">\s*<link rel="stylesheet" href="/stylesheet\.css\?v=\d+"})
       expect(last_response.body).to include('data-stylesheet')
     end
 

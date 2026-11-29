@@ -9,9 +9,15 @@ module Pulsedeck
 
     ROOT = T.let(File.expand_path('../../public', __dir__), String)
 
+    # The first 12 hex chars of the SHA-256 digest of the content.
+    sig { params(content: String).returns(String) }
+    def self.fingerprint(content)
+      Digest::SHA256.hexdigest(content).slice(0, 12).to_s
+    end
+
     sig { params(path: String, root: String).returns(String) }
     def self.url(path, root = ROOT)
-      "#{path}?v=#{Digest::SHA256.file(File.join(root, path)).hexdigest[0, 12]}"
+      "#{path}?v=#{fingerprint(File.binread(File.join(root, path)))}"
     end
   end
 end
