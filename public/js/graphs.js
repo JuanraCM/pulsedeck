@@ -23,6 +23,10 @@ function applyStyle(chart) {
 // The Y axis is hidden, so it takes no width and the line never goes over the labels.
 const minMaxLabels = {
   id: 'minMaxLabels',
+  // The chart draws once while it is created, so the style must be read before that.
+  beforeInit(chart) {
+    chart.$pulsedeck = readStyle(chart.canvas);
+  },
   afterDraw(chart) {
     const { ctx, chartArea, scales: { y } } = chart;
     const unit = chart.canvas.dataset.unit;
@@ -62,7 +66,6 @@ for (const canvas of document.querySelectorAll('canvas[data-graph]')) {
       scales: { x: { display: false }, y: { display: false } }
     }
   });
-  chart.$pulsedeck = style;
   graphs.push({ id: canvas.dataset.graph, chart });
 }
 document.addEventListener('pulsedeck:values', (event) => {
